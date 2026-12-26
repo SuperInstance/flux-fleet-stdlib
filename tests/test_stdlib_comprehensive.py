@@ -939,6 +939,25 @@ class TestStableHash:
 # 16. Public API / __init__.py exports
 # ===================================================================
 
+# The public API of the src package. This list is the single source of truth
+# for the export tests below: it fails loudly whenever the package's public
+# surface changes without the list being updated alongside it.
+EXPECTED_PUBLIC_API = [
+    # errors
+    "ErrorCode", "Severity", "FleetError", "ErrorChain", "fleet_error",
+    # status
+    "Status", "StatusOr", "status_for_error_code",
+    # types
+    "AgentId", "TaskId", "RepoRef", "Capability", "FleetAddress",
+    # manifest
+    "AgentManifest", "ResourceRequirements", "OpcodeSupport", "VALID_ROLES",
+    # envelope
+    "MessageEnvelope", "MessageType", "Priority",
+    # versioning
+    "ISAVersion", "OpcodeMapping",
+]
+
+
 class TestPublicAPI:
     def test_version_exists(self):
         import src
@@ -947,12 +966,7 @@ class TestPublicAPI:
 
     def test_all_exports_exist(self):
         import src
-        expected = [
-            "ErrorCode", "Severity", "FleetError", "ErrorChain", "fleet_error",
-            "Status", "StatusOr",
-            "AgentId", "TaskId", "RepoRef", "Capability", "FleetAddress",
-        ]
-        for name in expected:
+        for name in EXPECTED_PUBLIC_API:
             assert hasattr(src, name), f"Missing export: {name}"
 
     def test_all_matches_actual_exports(self):
@@ -962,7 +976,8 @@ class TestPublicAPI:
 
     def test_all_length(self):
         import src
-        assert len(src.__all__) == 12
+        assert len(src.__all__) == len(EXPECTED_PUBLIC_API)
+        assert sorted(src.__all__) == sorted(EXPECTED_PUBLIC_API)
 
 
 # ===================================================================
